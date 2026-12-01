@@ -3,7 +3,7 @@
    Modifiable sans toucher à la logique (admin.js).
    ========================================================================== */
 window.JEF_COCKPIT = {
-  version: '2.8.2',
+  version: '2.8.3',
 
   // Cinq espaces séparés, même connexion et même serveur. Chaque espace ne montre que ses pages.
   // Cinq espaces (les tuiles du bandeau). Chaque espace a ses onglets (ses pages).
@@ -323,6 +323,13 @@ window.JEF_COCKPIT = {
   ],
 
   nouveautes: [
+    { version: '2.8.3', date: '1er décembre 2026', points: [
+      'Téléphone : les fenêtres de confirmation s\'affichent en entier. Avant, sur certaines pages, l\'écran devenait flou sans rien montrer et l\'enregistrement restait bloqué.',
+      'Téléphone : plus aucune page ne dépasse de l\'écran, donc plus de zoom arrière ni de défilement de côté.',
+      'Réglages sur téléphone : dès qu\'un réglage change, les boutons Annuler et Enregistrer apparaissent au-dessus de la barre du bas. Plus besoin de descendre en bas de la page. Même chose pour l\'enregistrement du programme.',
+      'Téléphone : espaces et onglets en pastilles sur une ligne, bandeaux raccourcis. Le contenu commence bien plus haut.',
+      'Téléphone : effets de flou retirés pour un défilement plus fluide, et l\'onglet ouvert reste visible dans sa rangée.'
+    ] },
     { version: '2.8.2', date: '1er décembre 2026', points: [
       'Régie : miniature en direct de l\'écran de projection, dans une tuile agrandissable, et voyant qui indique si l\'écran de la salle est bien connecté, même s\'il tourne sur un autre ordinateur.'
     ] },

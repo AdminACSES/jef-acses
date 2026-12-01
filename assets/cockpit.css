@@ -721,3 +721,56 @@ body[data-espace=portail] #espaces { display: none; }
   .onglets-tuiles::-webkit-scrollbar { display: none; }
   .onglet-tuile { flex: none; flex-direction: column; gap: 4px; min-width: 84px; padding: 8px 8px; font-size: 12px; text-align: center; }
 }
+
+/* v2.8.3 : téléphone. Rien ne dépasse de l'écran, en-tête compact, enregistrement toujours à portée de doigt */
+.page { grid-template-columns: minmax(0, 1fr); }
+.page > * { min-width: 0; }
+.barre-enregistrer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.barre-reglages { position: sticky; bottom: 0; z-index: 5; padding: 12px 0; background: linear-gradient(transparent, var(--fond) 35%); justify-content: flex-end; }
+.prog-pied { margin-top: 10px; }
+.t-court { display: none; }
+@media (max-width: 760px) {
+  html:has(body.cockpit), body.cockpit { overflow-x: clip; }
+  button, a, input, select, textarea, label, summary { touch-action: manipulation; }
+  /* Effets de flou coûteux au défilement : retirés sur téléphone */
+  .barre, .nav-bas:not([hidden]) { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+  .voile { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 37, 64, .55); }
+  .voile.ouvert { height: 100vh; height: 100dvh; }
+  .modale, .modale.large { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .modale footer .btn { min-height: 46px; }
+  /* Espaces et onglets : des pastilles sur une ligne au lieu de grandes tuiles */
+  .espaces { padding: 8px 12px 0; gap: 6px; }
+  .tuile-esp { width: auto; flex-direction: row; gap: 6px; padding: 5px 12px 5px 5px; border-radius: 999px; box-shadow: none !important; transform: none !important; }
+  .tuile-esp-ico { width: 30px; height: 30px; border-radius: 50%; }
+  .tuile-esp-ico svg { width: 18px; height: 18px; }
+  .tuile-esp-txt b { font-size: 13px; white-space: nowrap; }
+  .compteur-esp { top: -5px; right: -4px; min-width: 18px; height: 18px; font-size: 10px; padding: 0 4px; }
+  .onglets-esp { padding: 4px 12px 0; }
+  .onglets-tuiles { gap: 6px; padding: 4px 0 6px; }
+  .onglet-tuile { flex-direction: row; min-width: 0; gap: 6px; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 13px; white-space: nowrap; box-shadow: none !important; transform: none !important; }
+  .onglet-tuile .ot-ico { width: 26px; height: 26px; font-size: 15px; border-radius: 50%; }
+  .ot-compteur { top: -5px; right: -4px; min-width: 18px; height: 18px; font-size: 10px; }
+  /* Bandeaux courts */
+  #bandeaux { display: grid; gap: 6px; padding: 6px 12px 0; }
+  .bandeau { padding: 6px 8px 6px 12px; gap: 8px; border-radius: 999px; }
+  .bandeau .t-long { display: none; }
+  .bandeau .btn { padding: 4px 10px; min-height: 30px; }
+  /* Enregistrer : toujours visible au-dessus de la barre du bas, dès qu'il y a une modification */
+  .barre-reglages { bottom: calc(62px + env(safe-area-inset-bottom)); padding: 8px 0; margin: 0 -12px; padding-left: 12px; padding-right: 12px; background: #fff; border-top: 1px solid var(--trait); box-shadow: 0 -6px 18px rgba(11, 37, 64, .08); display: none; }
+  #form-reglages.sale .barre-reglages { display: flex; }
+  .barre-reglages .btn { flex: 1 1 0; justify-content: center; min-height: 44px; }
+  .prog-pied { position: sticky; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; background: #fff; margin: 10px -12px 0; padding: 8px 12px; border-top: 1px solid var(--trait); box-shadow: 0 -6px 18px rgba(11, 37, 64, .08); }
+  .prog-pied .btn { min-height: 42px; }
+  /* Créneaux des réglages : deux lignes au lieu de cinq colonnes */
+  [data-type=creneau] { grid-template-columns: 1fr 1fr !important; }
+  [data-type=creneau] [data-p="0"] { grid-column: 1 / -1; }
+  /* Animation d'entrée de page plus courte */
+  #vue.entree { animation-duration: .14s !important; }
+}
+@media (max-width: 760px) {
+  .bandeau.mobile-cache { display: none; }
+  .q-reglages { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) { .attente-liste .btn { white-space: normal; text-align: left; height: auto; } }
+@media (max-width: 760px) { .barre-reglages { flex-wrap: nowrap; } .barre-reglages [data-annuler-reglages] { flex: 0 0 auto; padding: 0 16px; } .barre-reglages [data-enregistrer] { flex: 1 1 auto; } }
+@media (max-width: 760px) { body.cockpit .pastille-attente { bottom: calc(76px + env(safe-area-inset-bottom)); } }

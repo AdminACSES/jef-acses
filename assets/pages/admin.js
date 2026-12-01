@@ -333,16 +333,16 @@
   function afficherBandeaux() {
     var liste = [];
     var r = D.reglages;
-    if (r.modeTest) liste.push({ g: 'violet', essentiel: true, t: brut('<b>Mode test actif.</b> Les formulaires restent ouverts et tous les emails partent vers l\'adresse de test.'), a: [['Réglages', function () { aller('reglages'); }]] });
+    if (r.modeTest) liste.push({ g: 'violet', essentiel: true, t: brut('<b>Mode test actif.</b><span class="t-long"> Les formulaires restent ouverts et tous les emails partent vers l\'adresse de test.</span>'), a: [['Réglages', function () { aller('reglages'); }]] });
     if (r.quotaEmails < 150) liste.push({ g: 'rouge', essentiel: true, t: 'Plus que ' + r.quotaEmails + ' emails possibles aujourd\'hui. Les envois en nombre risquent d\'échouer.' });
     var conv = D.stagiaires.filter(function (l) { return prefixe(l) === '3'; }).length;
     if (conv) liste.push({ g: 'orange', t: conv + ' convention' + (conv > 1 ? 's signées attendent' : ' signée attend') + ' votre validation.', a: [['Voir', function () { filtresPages.stagiaires = 'valider'; aller('stagiaires'); }]] });
     if (!r.ouverture.ouvert && !r.modeTest) liste.push({ g: 'gris', t: 'Les inscriptions sont fermées en ce moment.', a: [['Dates', function () { aller('reglages'); }]] });
     var vu = lireLocal('jef_version_vue', '');
-    if (vu && vu !== C.version) liste.push({ g: 'gris', t: 'Nouvelle version ' + C.version + ' du cockpit.', a: [['Quoi de neuf', function () { aller('nouveautes'); }]] });
+    if (vu && vu !== C.version) liste.push({ g: 'gris', mobileCache: true, t: 'Nouvelle version ' + C.version + ' du cockpit.', a: [['Quoi de neuf', function () { aller('nouveautes'); }]] });
     var z = $('#bandeaux');
     var rendu = function (b, i) {
-      return h`<div class="bandeau b-${b.g}"><span class="texte">${b.t}</span>${(b.a || []).map(function (a, j) { return h`<button class="btn btn-s" data-bandeau="${i}-${j}">${a[0]}</button>`; })}</div>`;
+      return h`<div class="bandeau b-${b.g} ${b.mobileCache ? 'mobile-cache' : ''}"><span class="texte">${b.t}</span>${(b.a || []).map(function (a, j) { return h`<button class="btn btn-s" data-bandeau="${i}-${j}">${a[0]}</button>`; })}</div>`;
     };
     var essentiels = liste.filter(function (b) { return b.essentiel; }), autres = liste.filter(function (b) { return !b.essentiel; });
     JEF.rendre(z, h`${essentiels.map(function (b) { return rendu(b, liste.indexOf(b)); })}
@@ -407,6 +407,16 @@
     history.replaceState(null, '', '#' + v);
     fermerFiche(); afficher(); window.scrollTo(0, 0); signalerPresence();
   }
+  /** Téléphone : l'espace et l'onglet ouverts restent visibles dans leurs rangées défilantes. */
+  function recentrerRails() {
+    [['#espaces', '.tuile-esp.actif'], ['#onglets .onglets-tuiles', '[aria-current=page]']].forEach(function (x) {
+      var rail = $(x[0]), el = rail && $(x[1], rail);
+      if (!el) return;
+      var gauche = el.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft;
+      var cible = gauche - (rail.clientWidth - el.offsetWidth) / 2;
+      rail.scrollLeft = Math.max(0, cible);
+    });
+  }
   function afficher() {
     var esp = espaceDe(vue);
     if ((esp ? esp.id : null) !== espaceAffiche) construireMenu();
@@ -414,6 +424,7 @@
     $('#titre-vue').textContent = titrePage(vue);
     document.title = titrePage(vue) + ' - Cockpit JEF ACSES';
     $$('#nav [data-vue], #onglets [data-vue]').forEach(function (b) { if (b.getAttribute('data-vue') === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (mobile()) recentrerRails();
     $$('#nav-bas [data-nav]').forEach(function (b) { var v = b.getAttribute('data-nav'); var actif = v === vue || (v === 'participants' && ['participants', 'stagiaires', 'accompagnants', 'entreprises', 'visiteurs', 'intervenants', 'invites'].indexOf(vue) !== -1); if (actif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var zv = $('#vue'); zv.classList.remove('entree'); void zv.offsetWidth; zv.classList.add('entree');
     tableCourante = null;
@@ -1488,6 +1499,7 @@
   }
   function majEtatReglages() {
     reglagesModifies = JSON.stringify(lireValeursReglages()) !== reglagesInitial;
+    var fr = $('#form-reglages'); if (fr) fr.classList.toggle('sale', reglagesModifies);
     $$('[data-enregistrer]').forEach(function (b) { b.disabled = !reglagesModifies; b.className = 'btn ' + (b.classList.contains('btn-l') ? 'btn-l ' : 'btn-s ') + (reglagesModifies ? 'btn-action' : ''); });
     $$('[data-annuler-reglages]').forEach(function (b) { b.disabled = !reglagesModifies; });
     etatSynchro(reglagesModifies ? 'attention' : '', reglagesModifies ? 'Pensez à enregistrer' : 'Réglages enregistrés');
@@ -1506,8 +1518,8 @@
           <div class="panneau-tete"><div><h3>${s.titre}</h3><p class="indice">${s.aide}</p></div>${s.avance ? tag('t-rouge nu', 'Avancé') : ''}</div>
           ${s.reglages.map(champReglage)}</section>`;
       })}
-        <div class="pleine" style="position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--fond) 35%);display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn btn-l" data-annuler-reglages disabled>Annuler les modifications</button>
+        <div class="pleine barre-enregistrer barre-reglages">
+          <button type="button" class="btn btn-l" data-annuler-reglages disabled>Annuler</button>
           <button type="submit" class="btn btn-l" data-enregistrer disabled>Enregistrer les réglages</button></div>
       </form>`);
     var form = $('#form-reglages');
@@ -1541,6 +1553,7 @@
         JEF.toast(r.modifies.length ? r.modifies.length + ' réglage(s) enregistré(s)' : 'Aucun changement', 'ok');
         (r.avertissements || []).forEach(function (a) { JEF.toast(a); });
         reglages = null; reglagesModifies = false;
+        reglagesInitial = JSON.stringify(lireValeursReglages()); majEtatReglages();
         try { sessionStorage.removeItem('jef_config'); } catch (x) { /* rien */ }
         etatSynchro('', 'Enregistré à ' + heureMaj(new Date()));
         charger(true);
@@ -2117,7 +2130,7 @@
               </div><input data-k="id" type="hidden" value="${l.id || ''}"></div>`;
           })}</div>
           <datalist id="prog-jours">${jours.map(function (j) { return h`<option value="${j}">`; })}</datalist>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button class="btn btn-s" id="prog-ajout">+ Ajouter une séquence</button><span style="flex:1;"></span><button class="btn btn-s btn-primaire" id="prog-enr">Enregistrer le programme</button></div>`,
+          <div class="barre-enregistrer prog-pied"><button class="btn btn-s" id="prog-ajout">+ Ajouter une séquence</button><span style="flex:1;"></span><button class="btn btn-s btn-primaire" id="prog-enr">Enregistrer le programme</button></div>`,
         h`<button class="btn btn-s" id="prog-planning">← Voir le planning</button><button class="btn btn-s" id="prog-pdf">Créer et classer le programme PDF</button>`)}`);
     $('#prog-planning').addEventListener('click', function () { lire(); progMode = 'planning'; vueProgramme(); brancherAide(); });
     var lire = function () {
