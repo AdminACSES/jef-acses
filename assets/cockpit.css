@@ -703,3 +703,21 @@ body[data-espace=portail] #espaces { display: none; }
 .expo-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
 .expo-histo summary { cursor: pointer; font-size: 12px; color: var(--texte-2); } .expo-histo pre { white-space: pre-wrap; font: 11.5px/1.5 Consolas, monospace; color: var(--texte-2); margin: 6px 0 0; max-height: 160px; overflow: auto; }
 @media (max-width: 760px) { .expo-cartes { grid-template-columns: 1fr; } .expo-retenue .grille.g4 { grid-template-columns: 1fr 1fr; } }
+/* v2.8.1 : onglets en tuiles cliquables */
+.onglets-tuiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.onglet-tuile { position: relative; display: flex; align-items: center; gap: 9px; min-width: 128px; font: inherit; font-weight: 700; font-size: 13.5px; color: var(--encre); background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; cursor: pointer; text-decoration: none; transition: border-color .12s, box-shadow .12s, transform .12s; }
+.onglet-tuile:hover { border-color: var(--c); box-shadow: 0 4px 14px rgba(11, 37, 64, .08); transform: translateY(-1px); }
+.onglet-tuile .ot-ico { font-size: 19px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, #fff); flex: none; }
+.onglet-tuile[aria-current=page] { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 30%, transparent); }
+.onglet-tuile[aria-current=page] .ot-ico { background: rgba(255, 255, 255, .22); }
+.onglet-tuile.externe { border-style: dashed; color: var(--texte-2); }
+.ot-compteur { position: absolute; top: -7px; right: -7px; background: var(--orange-acses); color: #fff; font-size: 11px; font-weight: 800; border-radius: 999px; min-width: 21px; height: 21px; display: grid; place-items: center; padding: 0 5px; border: 2px solid var(--fond); }
+.ot-compteur[hidden] { display: none; }
+.compteur-esp { cursor: pointer; }
+.compteur-esp:hover { transform: scale(1.12); }
+.gt-alerte { position: absolute; top: 18px; right: 16px; z-index: 2; background: var(--orange-acses); color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+@media (max-width: 760px) {
+  .onglets-tuiles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 0 4px; }
+  .onglets-tuiles::-webkit-scrollbar { display: none; }
+  .onglet-tuile { flex: none; flex-direction: column; gap: 4px; min-width: 84px; padding: 8px 8px; font-size: 12px; text-align: center; }
+}

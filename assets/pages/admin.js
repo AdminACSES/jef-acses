@@ -246,12 +246,15 @@
     JEF.rendre('#espaces', C.menu.map(function (x) {
       return h`<button class="tuile-esp ${x === g ? 'actif' : ''}" data-espace="${x.id}" style="--c:${x.couleur};" ${brut(x === g ? 'aria-current="true"' : '')}>
         <span class="tuile-esp-ico">${pictogramme(x.id)}</span><span class="tuile-esp-txt"><b><span class="long">${x.titre}</span><span class="court">${x.court}</span></b><small>${x.texte}</small></span><span class="compteur-esp" id="ce-${x.id}" hidden></span></button>`; }));
-    JEF.rendre('#onglets', g ? h`<div class="onglets-rail" style="--c:${g.couleur};">${pagesVisibles(g).map(function (p) {
-      return h`<button class="onglet-esp" data-vue="${p[0]}">${p[1]}<span class="compteur" id="co-${p[0]}" hidden></span></button>`; })}
-      ${g.id === 'jourj' ? h`<a class="onglet-esp externe" href="regie.html" target="_blank" rel="noopener">Régie ↗</a><a class="onglet-esp externe" href="scanner.html" target="_blank" rel="noopener">Scanner ↗</a>` : ''}</div>` : '');
+    JEF.rendre('#onglets', g ? h`<div class="onglets-tuiles" style="--c:${g.couleur};">${pagesVisibles(g).map(function (p) {
+      return h`<button class="onglet-tuile" data-vue="${p[0]}"><span class="ot-ico" aria-hidden="true">${(C.iconesPages || {})[p[0]] || '•'}</span><span class="ot-lib">${p[1]}</span><span class="compteur ot-compteur" id="co-${p[0]}" hidden></span></button>`; })}
+      ${g.id === 'jourj' ? h`<a class="onglet-tuile externe" href="regie.html" target="_blank" rel="noopener"><span class="ot-ico">🎬</span><span class="ot-lib">Régie ↗</span></a><a class="onglet-tuile externe" href="scanner.html" target="_blank" rel="noopener"><span class="ot-ico">📷</span><span class="ot-lib">Scanner ↗</span></a>` : ''}</div>` : '');
     $('#onglets').hidden = !g;
     $$('#nav [data-vue], #onglets [data-vue]').forEach(function (b) { b.addEventListener('click', function () { aller(b.getAttribute('data-vue')); ouvrirMenu(false); }); });
-    $$('#nav [data-espace], #espaces [data-espace]').forEach(function (b) { b.addEventListener('click', function () { ouvrirEspace(b.getAttribute('data-espace')); ouvrirMenu(false); }); });
+    $$('#nav [data-espace], #espaces [data-espace]').forEach(function (b) { b.addEventListener('click', function (ev) {
+      var badge = ev.target.closest('[data-aller-compteur]');
+      if (badge && badge.getAttribute('data-aller-compteur')) { aller(badge.getAttribute('data-aller-compteur')); ouvrirMenu(false); return; }
+      ouvrirEspace(b.getAttribute('data-espace')); ouvrirMenu(false); }); });
     if (D) majCompteurs();
   }
   function pictogramme(id, taille) {
@@ -296,12 +299,34 @@
     }).catch(function (e) { etatSynchro('erreur', 'Erreur de connexion'); JEF.toast(e.message, 'erreur'); });
   }
 
+  /**
+   * Compteurs « à traiter » : chaque chiffre est porté par l'onglet qui permet d'agir.
+   * Le chiffre d'une tuile d'espace est la somme de ses onglets, et un clic dessus ouvre le bon onglet.
+   */
+  var compteursPages = {};
+  function calculerCompteurs() {
+    var conv = D.stagiaires.filter(function (l) { return prefixe(l) === '3'; }).length;
+    var badgesExpo = D.badges.filter(function (b) { return b.Profil === 'EXPOSANT' && actifBadge(b) && b.Email && !b.Badge_Envoye; }).length;
+    var demandes = (D.entreprises || []).filter(function (e) { return String(e.Etat_Demande || '') === 'Demande reçue' && String(e.Statut || '') !== 'Annulée'; }).length;
+    return {
+      stagiaires: [conv, conv + ' convention' + (conv > 1 ? 's' : '') + ' à valider'],
+      exposants_demandes: [demandes, demandes + ' demande' + (demandes > 1 ? 's' : '') + ' exposant à traiter'],
+      entreprises: [badgesExpo, badgesExpo + ' badge' + (badgesExpo > 1 ? 's' : '') + ' exposant à envoyer'],
+      reglages: [D.reglages.modeTest ? 1 : 0, 'Mode test actif : à désactiver à l\'ouverture des inscriptions']
+    };
+  }
   function majCompteurs() {
-    var n = { stagiaires: D.stagiaires.filter(function (l) { return prefixe(l) === '3'; }).length,
-      entreprises: D.badges.filter(function (b) { return b.Profil === 'EXPOSANT' && actifBadge(b) && b.Email && !b.Badge_Envoye; }).length };
-    Object.keys(n).forEach(function (k) { ['#c-', '#co-'].forEach(function (pfx) { var c = $(pfx + k); if (c) { c.hidden = !n[k]; c.textContent = n[k]; } }); });
-    var parEsp = { inscriptions: n.stagiaires + n.entreprises + D.stagiaires.filter(function (l) { return prefixe(l) === '4'; }).length, administration: D.reglages.modeTest ? 1 : 0 };
-    C.menu.forEach(function (g) { var c = $('#ce-' + g.id); if (c) { c.hidden = !parEsp[g.id]; c.textContent = parEsp[g.id] || ''; } });
+    compteursPages = calculerCompteurs();
+    Object.keys(compteursPages).forEach(function (k) {
+      var x = compteursPages[k];
+      ['#c-', '#co-'].forEach(function (pfx) { var c = $(pfx + k); if (c) { c.hidden = !x[0]; c.textContent = x[0]; c.title = x[1]; } });
+    });
+    C.menu.forEach(function (g) {
+      var pages = pagesVisibles(g).filter(function (p) { return compteursPages[p[0]] && compteursPages[p[0]][0]; });
+      var total = pages.reduce(function (t, p) { return t + compteursPages[p[0]][0]; }, 0);
+      var c = $('#ce-' + g.id);
+      if (c) { c.hidden = !total; c.textContent = total || ''; c.title = pages.map(function (p) { return compteursPages[p[0]][1]; }).join('\n'); c.setAttribute('data-aller-compteur', pages.length ? pages[0][0] : ''); }
+    });
   }
 
   // ----- Bandeaux ----------------------------------------------------------
@@ -1066,21 +1091,23 @@
     };
     var heure = new Date().getHours(), salut = heure < 18 ? 'Bonjour' : 'Bonsoir';
     var prenom = String(session.nom && session.nom.indexOf('@') === -1 ? session.nom : session.email.split('@')[0]).split(' ')[0];
-    var attente = [];
-    if (aValider) attente.push([aValider + ' convention' + (aValider > 1 ? 's' : '') + ' à valider', 'stagiaires', 'valider']);
-    if (aEncaisser) attente.push([aEncaisser + ' paiement' + (aEncaisser > 1 ? 's' : '') + ' attendu' + (aEncaisser > 1 ? 's' : ''), 'stagiaires', 'encaisser']);
+    var cp = calculerCompteurs();
+    var attente = Object.keys(cp).filter(function (k) { return cp[k][0]; }).map(function (k) { return [cp[k][1], k]; });
+    var parEsp = {};
+    C.menu.forEach(function (g) { parEsp[g.id] = pagesVisibles(g).reduce(function (t, p) { return t + (cp[p[0]] ? cp[p[0]][0] : 0); }, 0); });
     JEF.rendre('#vue', h`<div class="accueil-tete"><h2>${salut} ${prenom}</h2><p>Journées d'études et de formation ${D.annee || ''}. Choisissez un espace.</p></div>
       <div class="portail">${C.menu.map(function (g) {
         var c = chiffres[g.id] || ['', '', ''];
         return h`<button class="grande-tuile" data-espace-tuile="${g.id}" style="--c:${g.couleur};">
-          <span class="gt-ico">${pictogramme(g.id, 40)}</span>
+          <span class="gt-ico">${pictogramme(g.id, 40)}</span>${parEsp[g.id] ? h`<span class="gt-alerte">${parEsp[g.id]} à traiter</span>` : ''}
           <span class="gt-titre">${g.titre}</span><span class="gt-texte">${g.texte}</span>
           <span class="gt-chiffre"><b>${c[0]}</b> ${c[1]}<small>${c[2]}</small></span>
           <span class="gt-ouvrir">Ouvrir →</span></button>`;
       })}
         <a class="grande-tuile gt-appli" href="regie.html" target="_blank" rel="noopener" style="--c:#16081A;"><span class="gt-ico">${pictogramme('jourj', 40)}</span><span class="gt-titre">Régie</span><span class="gt-texte">Application du jour J : écran, animations, questions</span><span class="gt-ouvrir">Ouvrir la régie ↗</span></a>
       </div>
-      ${attente.length ? panneau('En attente de vous', '', h`<div class="attente-liste">${attente.map(function (a) { return h`<button class="btn btn-s btn-action" data-aller-filtre="${a[1] + ':' + a[2]}">${a[0]}</button>`; })}</div>`) : ''}`);
+      ${attente.length ? panneau('En attente de vous', 'Un clic ouvre l\'onglet où agir.', h`<div class="attente-liste">${attente.map(function (a) { return h`<button class="btn btn-s btn-action" data-aller="${a[1]}">${a[0]} →</button>`; })}</div>`) : ''}`);
+    $$('#vue .attente-liste [data-aller]').forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-aller') === 'stagiaires') filtresPages.stagiaires = 'valider'; aller(b.getAttribute('data-aller')); }); });
     $$('[data-espace-tuile]').forEach(function (b) { b.addEventListener('click', function () { ouvrirEspace(b.getAttribute('data-espace-tuile')); }); });
     $$('#vue [data-aller-filtre]').forEach(function (b) { b.addEventListener('click', function () { var x = b.getAttribute('data-aller-filtre').split(':'); filtresPages[x[0]] = x[1]; aller(x[0]); }); });
   }
@@ -1338,7 +1365,7 @@
     var c = d.chiffres, ret = d.etat === 'Retenue';
     return h`<article class="expo-carte" style="--t:${ret ? '#0E9F6E' : d.etat === 'Non retenue' ? '#94A3B8' : d.etat === 'Liste d\'attente' ? '#EB7E0C' : '#7C3AED'};">
       <header><div><h3>${d.nom}</h3><small>${d.id} - ${d.enLigne ? 'demande du ' + d.date : 'créée par le bureau'}</small></div>${tag(TAG_ETAT[d.etat] || 't-gris', d.etat)}</header>
-      <div class="expo-contact">👤 <b>${d.contact}</b>${d.fonction ? ', ' + d.fonction : ''} ${d.telephone ? h` - <a href="${'tel:' + d.telephone.replace(/\s/g, '')}">${d.telephone}</a>` : ''} ${d.email ? h` - <a href="${'mailto:' + d.email}">${d.email}</a>` : ''}</div>
+      <div class="expo-contact">👤 <b>${d.contact}</b>${d.fonction ? ', ' + d.fonction : ''} ${d.telephone ? h` - <a href="${'tel:' + String(d.telephone).replace(/\s/g, '')}">${d.telephone}</a>` : ''} ${d.email ? h` - <a href="${'mailto:' + d.email}">${d.email}</a>` : ''}</div>
       ${d.enLigne ? h`<div class="expo-infos">${d.prevus} personne(s) prévue(s) - ${d.facturation === 'Séparée' ? 'deux factures' : 'une facture'}${d.besoins ? ' - besoins : ' + d.besoins : ''}${d.message ? h`<br><i>« ${d.message} »</i>` : ''}</div>` : ''}
       <div class="expo-suivi">
         <button class="expo-coche ${d.partenaire ? 'on' : ''}" data-expo="partenaire" data-id="${d.id}">${d.partenaire ? '✓ Partenaire vérifié' : '○ Partenariat à vérifier'}</button>

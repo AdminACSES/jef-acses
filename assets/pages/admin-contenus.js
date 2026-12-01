@@ -3,7 +3,7 @@
    Modifiable sans toucher à la logique (admin.js).
    ========================================================================== */
 window.JEF_COCKPIT = {
-  version: '2.8.0',
+  version: '2.8.1',
 
   // Cinq espaces séparés, même connexion et même serveur. Chaque espace ne montre que ses pages.
   // Cinq espaces (les tuiles du bandeau). Chaque espace a ses onglets (ses pages).
@@ -20,6 +20,11 @@ window.JEF_COCKPIT = {
     { id: 'administration', titre: 'Administration', court: 'Admin', ico: '⚙️', couleur: '#2575B3', texte: 'Réglages, éditions, accès, aide',
       pages: [['reglages', 'Réglages'], ['editions', 'Éditions'], ['acces', 'Accès'], ['journal', 'Journal'], ['aide', 'Mode d\'emploi'], ['nouveautes', 'Quoi de neuf']] }
   ],
+
+  // Pictogrammes des onglets (tuiles sous le bandeau des espaces).
+  iconesPages: { tableau: '📊', participants: '👥', stagiaires: '🎓', accompagnants: '🤝', exposants_demandes: '📨', entreprises: '🏢', visiteurs: '🚶', invites: '⭐', invitations: '✉️',
+    communication: '📣', restauration: '🍽️', programme: '🗓️', intervenants: '🎤', taches: '✅', jourj: '🚪', animation: '✨', questions_salle: '🙋', presences: '📝',
+    qualiopi: '🛡️', questionnaires: '📈', q_reglages: '⚙️', reglages: '🔧', editions: '📦', acces: '🔑', journal: '📜', aide: '📖', nouveautes: '🆕' },
 
   // Pictogrammes des espaces (traits, 24 x 24), dessinés pour le cockpit.
   icones: {
@@ -318,7 +323,36 @@ window.JEF_COCKPIT = {
   ],
 
   nouveautes: [
-    { version: '2.8.0', date: '27 novembre 2026', points: [
+    { version: '2.8.1', date: '1er décembre 2026', points: [
+      'Page exposant plus claire : les 4 étapes de la préinscription à la confirmation, ce que comprennent le stand et la personne supplémentaire (badge et repas détaillés), et une estimation du coût qui se met à jour.',
+      'Choix de facturation expliqué : une facture, ou deux factures séparées entre le stand et les personnes supplémentaires.',
+      'Onglets en tuiles plus grandes, avec un pictogramme. Les chiffres orange sont portés par l\'onglet où agir, et un clic sur le chiffre d\'un espace y mène directement.',
+      'Corrigé : l\'erreur « d.telephone.replace » dans les demandes exposants, les numéros de téléphone qui perdaient leur zéro, et cette page Quoi de neuf qui affichait les nouveautés de la 2.5 depuis la 2.6.'
+    ] },
+    { version: '2.8.0', date: '1er décembre 2026', points: [
+      'Entreprises partenaires : préinscription en ligne sous réserve de validation et de place, nouvel onglet « Demandes exposants » avec vérification du partenariat, appel tracé, décision tracée, numéro de stand.',
+      'Pro forma avec sa propre série, puis facture acquittée dans la suite des factures à l\'encaissement. Une facture ou deux (stand, personnes supplémentaires) selon l\'entreprise.',
+      'Espace exposant : l\'entreprise retenue nomme ses représentants, coche leurs repas et envoie les badges. Personne supplémentaire à 50 €, trois repas compris.',
+      'Inscription stagiaire : deux parcours seulement, avec le service formation ou en autonomie.',
+      'Poste mémorisé : une fois connecté sur un ordinateur ou un téléphone, plus de reconnexion pendant 30 jours (réglable). « Se déconnecter » libère le poste.',
+      'Plus rapide : chaque action renvoie la liste à jour en un seul échange avec le serveur, et un onglet n\'est lu qu\'une fois par opération.'
+    ] },
+    { version: '2.7.0', date: '27 novembre 2026', points: [
+      'Nouvelle navigation : les cinq espaces en tuiles en haut de chaque page, et leurs onglets juste en dessous.',
+      'Questions de la salle : une série par présentation, votes, modération avant l\'écran, question à la une, archive avec l\'auteur.',
+      'Régie refaite : pilotage de l\'écran, souffleur pour l\'animateur, modération en direct, quiz à dévoiler, raccourcis clavier.',
+      'Bibliothèque de 18 animations prêtes. Nouveaux types : étoiles de 1 à 5, quiz avec bonne réponse. Les émojis passent dans les nuages de mots.',
+      'Planning des deux jours relié à l\'intervenant, au support, à la salle, aux animations, aux questions et à la régie.',
+      'Qualiopi : onglet « Réglage des questionnaires ». Écran de projection épuré. Tarifs 2027 et adresse des chèques.'
+    ] },
+    { version: '2.6.0', date: '27 novembre 2026', points: [
+      'Cockpit en cinq espaces, avec un portail à l\'ouverture.',
+      'Régie, application installable : séquence en cours et suivante, chrono, conducteur, animations, écran de projection dans une seconde fenêtre.',
+      'Rétroplanning : les tâches avant, pendant et après l\'événement, redatées à l\'édition suivante.',
+      'Éditions et historique : clôture de l\'année dans une archive, puis préparation de l\'édition suivante dans le même fichier.',
+      'Badge lisible en noir et blanc, programme résumé à l\'intérieur.'
+    ] },
+    { version: '2.5.0', date: '27 novembre 2026', points: [
       'Questionnaires sur le modèle JEF 2026 : test d\'entrée et de fin, évaluation des acquis par jour construite avec les objectifs du Programme, courte satisfaction en fin de dernier jour, enquête des entreprises partenaires pour les seuls exposants.',
       'Questionnaires modernes sur téléphone : une question par écran, échelles du moins bon (à gauche) au meilleur (à droite), récapitulatif avant l\'envoi, réponses gardées sur le téléphone si le réseau sature.',
       'Animation en direct : nuage de mots, sondage, note, questions de la salle et lancement des questionnaires, avec un écran de projection. Slido reste possible en secours.',

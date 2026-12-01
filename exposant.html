@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Entreprises partenaires - JEF ACSES</title>
   <link rel="icon" href="logo-acses.png">
-  <link rel="stylesheet" href="assets/jef.css?v=2.8.0">
+  <link rel="stylesheet" href="assets/jef.css?v=2.8.1">
 </head>
 <body>
   <header class="entete">
@@ -22,8 +22,28 @@
   <main class="conteneur etroit">
     <section class="carte expo-intro">
       <h1>Exposer aux JEF ACSES</h1>
-      <p>Préinscription réservée aux <b>entreprises partenaires de l'ACSES</b>. Votre demande est enregistrée <b>sous réserve de validation par le bureau et de place disponible</b>. Nous revenons vers vous pour confirmer votre participation.</p>
-      <div class="expo-tarifs" id="expo-tarifs"></div>
+      <p>Réservé aux <b>entreprises partenaires de l'ACSES</b>. Cette page est une <b>préinscription</b> : elle ne vaut pas confirmation. Le bureau étudie toutes les demandes, puis confirme votre participation selon la place disponible.</p>
+      <ol class="expo-etapes">
+        <li><b>Vous vous préinscrivez</b><span>Ce formulaire, en 3 minutes.</span></li>
+        <li><b>Le bureau confirme</b><span>Par téléphone ou par email, en mars et avril.</span></li>
+        <li><b>Pro forma et règlement</b><span>Le pro forma vous est envoyé, la facture acquittée suit votre règlement.</span></li>
+        <li><b>Vous nommez vos équipes</b><span>Dans votre espace exposant, avec les repas de chacun. Les badges partent de là.</span></li>
+      </ol>
+    </section>
+
+    <section class="carte expo-offre">
+      <h2>Ce que comprend votre participation</h2>
+      <div class="expo-offre-grille">
+        <div class="expo-offre-bloc principal">
+          <div class="expo-prix" id="prix-stand">-</div><div class="petit">TTC, le stand</div>
+          <ul class="expo-inclus" id="inclus-stand"><li>Un emplacement de stand dans l'espace exposants</li></ul>
+        </div>
+        <div class="expo-offre-bloc">
+          <div class="expo-prix" id="prix-supp">-</div><div class="petit">TTC, par personne supplémentaire</div>
+          <ul class="expo-inclus" id="inclus-supp"></ul>
+        </div>
+      </div>
+      <p class="petit" style="margin:10px 0 0;">Vos besoins techniques (électricité, surface, matériel) se précisent plus bas, le bureau revient vers vous.</p>
     </section>
     <div id="ferme" class="alerte a-attention" hidden style="margin-top:18px;"></div>
 
@@ -33,7 +53,7 @@
       <div class="grille g2">
         <div class="champ span2"><label class="obligatoire" for="entreprise">Raison sociale</label><input id="entreprise" name="entreprise" type="text" maxlength="150" required autocomplete="organization"></div>
         <div class="champ"><label for="siret">SIRET</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="20"></div>
-        <div class="champ"><label class="obligatoire" for="personnes">Nombre de personnes prévues sur le stand</label><input id="personnes" name="personnes" type="number" min="1" max="20" value="2" required></div>
+        <div class="champ"><label class="obligatoire" for="personnes">Nombre de personnes prévues sur le stand</label><input id="personnes" name="personnes" type="number" min="1" max="20" value="2" required><span class="aide">Une estimation : les noms se donnent plus tard, dans votre espace.</span></div>
         <div class="champ span2"><label class="obligatoire" for="adresse">Adresse de facturation</label><textarea id="adresse" name="adresse" rows="2" maxlength="300" required></textarea></div>
       </div>
       <h2 style="margin-top:20px;">Contact</h2>
@@ -44,14 +64,16 @@
         <div class="champ"><label class="obligatoire" for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" maxlength="25" required autocomplete="tel"></div>
         <div class="champ span2"><label class="obligatoire" for="email">Email</label><input id="email" name="email" type="email" maxlength="120" required autocomplete="email"><span class="aide">Reçoit la confirmation, le pro forma et le lien de votre espace exposant.</span></div>
       </div>
-      <h2 style="margin-top:20px;">Facturation et besoins</h2>
+      <h2 style="margin-top:20px;">Facturation</h2>
       <fieldset class="champ">
-        <legend class="legende">Factures souhaitées</legend>
+        <legend class="legende">Comment souhaitez-vous être facturé ?</legend>
         <div class="choix c2">
-          <label class="option"><input type="radio" name="facturation" value="Unique" checked><span><span class="titre">Une seule facture</span><small>Stand et personnes supplémentaires ensemble.</small></span></label>
-          <label class="option"><input type="radio" name="facturation" value="Séparée"><span><span class="titre">Deux factures</span><small>Le stand d'un côté, les personnes supplémentaires de l'autre.</small></span></label>
+          <label class="option"><input type="radio" name="facturation" value="Unique" checked><span><span class="titre">Une seule facture</span><small>Le stand et les personnes supplémentaires sur la même facture.</small></span></label>
+          <label class="option"><input type="radio" name="facturation" value="Séparée"><span><span class="titre">Deux factures séparées</span><small>Une facture pour le stand, une autre pour les personnes supplémentaires (badges et repas). Utile si deux budgets différents paient.</small></span></label>
         </div>
       </fieldset>
+      <div class="expo-estimation" id="estimation" aria-live="polite"></div>
+      <h2 style="margin-top:20px;">Besoins</h2>
       <div class="champ" style="margin-top:14px;"><label for="besoins">Besoins pour le stand</label><input id="besoins" name="besoins" type="text" maxlength="500" placeholder="Ex. électricité, surface, matériel lourd"></div>
       <div class="champ"><label for="message">Message</label><textarea id="message" name="message" rows="3" maxlength="1000"></textarea></div>
       <div class="grille" style="margin-top:16px;gap:12px;">
@@ -65,8 +87,8 @@
 
   <footer class="pied"><div class="interieur"><span>ACSES</span><a href="confidentialite.html">Confidentialité</a><span>Exposants : <span data-cfg="exposants.email">technique@acses-asso.com</span></span></div></footer>
 
-  <script src="assets/config.js?v=2.8.0"></script>
-  <script src="assets/jef.js?v=2.8.0"></script>
-  <script src="assets/pages/exposant.js?v=2.8.0"></script>
+  <script src="assets/config.js?v=2.8.1"></script>
+  <script src="assets/jef.js?v=2.8.1"></script>
+  <script src="assets/pages/exposant.js?v=2.8.1"></script>
 </body>
 </html>
