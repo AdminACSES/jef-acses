@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Inscription à la formation - JEF ACSES</title>
   <link rel="icon" href="logo-acses.png">
-  <link rel="stylesheet" href="assets/jef.css?v=2.7.0">
+  <link rel="stylesheet" href="assets/jef.css?v=2.8.0">
 </head>
 <body>
   <header class="entete">
@@ -46,13 +46,11 @@
           <h2>Qui remplit ce formulaire ?</h2>
           <fieldset class="champ">
             <legend class="sr">Qui remplit ce formulaire</legend>
-            <div class="choix c3">
+            <div class="choix c2">
               <label class="option"><input type="radio" name="parcours" value="STAGIAIRE" checked required>
-                <span><span class="titre">Je suis le stagiaire</span><small>Mon établissement prend en charge la formation. Mon service formation fera la suite.</small></span></label>
-              <label class="option"><input type="radio" name="parcours" value="SERVICE">
-                <span><span class="titre">J'inscris un stagiaire</span><small>Service formation ou secrétariat. Je remplis tout, y compris la partie administrative.</small></span></label>
+                <span><span class="titre">Mon établissement prend en charge</span><small>Je me préinscris, puis mon service formation reçoit le dossier et fait la suite.</small></span></label>
               <label class="option"><input type="radio" name="parcours" value="PERSONNEL">
-                <span><span class="titre">Je paie moi-même</span><small>Je m'inscris à titre personnel et je règle la formation.</small></span></label>
+                <span><span class="titre">Je m'inscris en autonomie</span><small>Sans service formation : je règle moi-même la formation.</small></span></label>
             </div>
           </fieldset>
           <h2 style="margin-top:22px;">Formule</h2>
@@ -165,7 +163,7 @@
 
           <div data-pour="PERSONNEL" hidden>
             <h2>Règlement</h2>
-            <div class="alerte a-info"><div>Vous financez vous-même la formation : un <strong>contrat de formation</strong> vous est envoyé par email. Vous le signez et le déposez en ligne. Vous disposez ensuite de <strong>14 jours pour vous rétracter</strong>, et vous ne payez qu'<strong>après la formation</strong>, à réception de la facture.</div></div>
+            <div class="alerte a-info"><div>Vous financez vous-même la formation : un <strong>contrat de formation</strong> vous est envoyé par email. Vous le signez et le déposez en ligne. Vous ne payez qu'<strong>après la formation</strong>, à réception de la facture.</div></div>
             <div class="champ" style="margin-top:14px;"><label class="obligatoire" for="adressePerso">Adresse postale</label><input id="adressePerso" name="adressePerso" type="text" maxlength="300" required autocomplete="street-address" placeholder="Ex. 12 rue des Lilas, 44000 Nantes">
               <span class="aide">Imprimée sur le contrat et la facture.</span></div>
             <fieldset class="champ" style="margin-top:14px;">
@@ -206,8 +204,8 @@
 
   <footer class="pied"><div class="interieur"><span>ACSES - Organisme certifié Qualiopi</span><a href="confidentialite.html">Confidentialité</a><span>Une question : <span data-cfg="contact.email">inscription@acses-asso.com</span></span></div></footer>
 
-  <script src="assets/config.js?v=2.7.0"></script>
-  <script src="assets/jef.js?v=2.7.0"></script>
-  <script src="assets/pages/inscription.js?v=2.7.0"></script>
+  <script src="assets/config.js?v=2.8.0"></script>
+  <script src="assets/jef.js?v=2.8.0"></script>
+  <script src="assets/pages/inscription.js?v=2.8.0"></script>
 </body>
 </html>

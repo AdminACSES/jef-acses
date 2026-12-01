@@ -603,3 +603,20 @@ input::placeholder, textarea::placeholder { color: #9AA6B8; font-style: italic; 
 .qa-vote.vote { border-color: #DB2777; background: #FDF2F8; }
 .qa-vote.repondue { opacity: .5; cursor: default; }
 .qa-mention { font-size: .78rem; color: #94A3B8; margin: 12px 0 0; }
+
+/* v2.8 : exposants */
+.expo-intro { background: linear-gradient(135deg, #FFF7ED, #fff); }
+.expo-tarifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+.expo-tarifs div { background: #fff; border: 1px solid #FED7AA; border-radius: 12px; padding: 10px 12px; }
+.expo-tarifs b { display: block; font-size: 1.4rem; color: #C2410C; } .expo-tarifs span { font-size: .88rem; color: #475569; }
+.expo-tete { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 6px solid #EB7E0C; }
+.expo-tete h1 { margin: 0; } .expo-stand { text-align: center; background: #FFF7ED; border-radius: 12px; padding: 8px 14px; } .expo-stand small { display: block; color: #9A3412; font-weight: 700; } .expo-stand b { font-size: 1.6rem; color: #C2410C; }
+.expo-compteur { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; } .expo-compteur span { background: #F1F5F9; border-radius: 999px; padding: 4px 12px; }
+.expo-liste { display: grid; gap: 8px; }
+.expo-rep { border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.expo-rep-nom { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; } .expo-rep-nom small { color: #64748B; flex: 1; min-width: 180px; }
+.expo-repas { display: flex; gap: 14px; flex-wrap: wrap; } .expo-repas .case { font-size: .9rem; }
+.expo-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.expo-ajout { margin-top: 16px; border-top: 1px dashed #CBD5E1; padding-top: 12px; display: grid; gap: 10px; }
+.expo-ajout h3 { margin: 0; }
+.tag.t-orange { background: #FFEDD5; color: #9A3412; }

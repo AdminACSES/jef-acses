@@ -8,35 +8,65 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Entreprises partenaires - JEF ACSES</title>
   <link rel="icon" href="logo-acses.png">
-  <link rel="stylesheet" href="assets/jef.css?v=2.7.0">
+  <link rel="stylesheet" href="assets/jef.css?v=2.8.0">
 </head>
 <body>
   <header class="entete">
     <div class="interieur">
       <a href="./"><img src="logo-acses.png" alt="ACSES - accueil" width="69" height="40"></a>
       <div class="titre">Entreprises partenaires<small><span data-cfg="dates">10 et 11 juin 2027</span> - <span data-cfg="ville">Biarritz</span></small></div>
-      <nav aria-label="Navigation principale"><a href="./">Accueil</a><a href="inscription.html">Formation</a><a href="visiteur.html">Visiteurs</a></nav>
+      <nav aria-label="Navigation principale"><a href="./">Accueil</a><a href="inscription.html">Formation</a><a href="exposant.html" aria-current="page">Exposants</a></nav>
     </div>
   </header>
 
   <main class="conteneur etroit">
-    <section class="carte">
-      <h1>Entreprises partenaires exposantes</h1>
-      <p>Les badges des exposants sont préparés par le bureau de l'ACSES. Il n'y a rien à remplir en ligne.</p>
-      <ol class="etapes-simples">
-        <li>Votre entreprise transmet à l'ACSES le nom, la fonction et l'email de chacun de ses représentants, ainsi que les repas souhaités.</li>
-        <li>Le bureau enregistre vos représentants. Les pass inclus dans votre partenariat sont gratuits, les suivants sont facturés.</li>
-        <li>Chaque représentant reçoit son badge nominatif par email, avec ses repas, à présenter à l'accueil.</li>
-      </ol>
-      <p>Pour transmettre vos noms ou modifier un représentant, écrivez à <b data-cfg="contact.email">inscription@acses-asso.com</b>.</p>
-      <p class="petit">Vous souhaitez devenir entreprise partenaire de l'ACSES ? Écrivez à la même adresse, le bureau vous enverra l'offre partenaires.</p>
+    <section class="carte expo-intro">
+      <h1>Exposer aux JEF ACSES</h1>
+      <p>Préinscription réservée aux <b>entreprises partenaires de l'ACSES</b>. Votre demande est enregistrée <b>sous réserve de validation par le bureau et de place disponible</b>. Nous revenons vers vous pour confirmer votre participation.</p>
+      <div class="expo-tarifs" id="expo-tarifs"></div>
     </section>
+    <div id="ferme" class="alerte a-attention" hidden style="margin-top:18px;"></div>
+
+    <form id="form" class="carte" novalidate>
+      <p class="petit legende-obligatoire">Les champs marqués d'une étoile <span class="obligatoire"></span> sont obligatoires.</p>
+      <h2>Entreprise</h2>
+      <div class="grille g2">
+        <div class="champ span2"><label class="obligatoire" for="entreprise">Raison sociale</label><input id="entreprise" name="entreprise" type="text" maxlength="150" required autocomplete="organization"></div>
+        <div class="champ"><label for="siret">SIRET</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="20"></div>
+        <div class="champ"><label class="obligatoire" for="personnes">Nombre de personnes prévues sur le stand</label><input id="personnes" name="personnes" type="number" min="1" max="20" value="2" required></div>
+        <div class="champ span2"><label class="obligatoire" for="adresse">Adresse de facturation</label><textarea id="adresse" name="adresse" rows="2" maxlength="300" required></textarea></div>
+      </div>
+      <h2 style="margin-top:20px;">Contact</h2>
+      <div class="grille g2">
+        <div class="champ"><label class="obligatoire" for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" maxlength="80" required autocomplete="given-name"></div>
+        <div class="champ"><label class="obligatoire" for="nom">Nom</label><input id="nom" name="nom" type="text" maxlength="80" required autocomplete="family-name"></div>
+        <div class="champ"><label for="fonction">Fonction</label><input id="fonction" name="fonction" type="text" maxlength="120"></div>
+        <div class="champ"><label class="obligatoire" for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" maxlength="25" required autocomplete="tel"></div>
+        <div class="champ span2"><label class="obligatoire" for="email">Email</label><input id="email" name="email" type="email" maxlength="120" required autocomplete="email"><span class="aide">Reçoit la confirmation, le pro forma et le lien de votre espace exposant.</span></div>
+      </div>
+      <h2 style="margin-top:20px;">Facturation et besoins</h2>
+      <fieldset class="champ">
+        <legend class="legende">Factures souhaitées</legend>
+        <div class="choix c2">
+          <label class="option"><input type="radio" name="facturation" value="Unique" checked><span><span class="titre">Une seule facture</span><small>Stand et personnes supplémentaires ensemble.</small></span></label>
+          <label class="option"><input type="radio" name="facturation" value="Séparée"><span><span class="titre">Deux factures</span><small>Le stand d'un côté, les personnes supplémentaires de l'autre.</small></span></label>
+        </div>
+      </fieldset>
+      <div class="champ" style="margin-top:14px;"><label for="besoins">Besoins pour le stand</label><input id="besoins" name="besoins" type="text" maxlength="500" placeholder="Ex. électricité, surface, matériel lourd"></div>
+      <div class="champ"><label for="message">Message</label><textarea id="message" name="message" rows="3" maxlength="1000"></textarea></div>
+      <div class="grille" style="margin-top:16px;gap:12px;">
+        <label class="case champ" style="flex-direction:row;"><input type="checkbox" name="partenaire" required> <span>Notre entreprise est partenaire de l'ACSES. <span class="obligatoire"></span></span></label>
+        <label class="case champ" style="flex-direction:row;"><input type="checkbox" name="consentement" required> <span>J'ai lu la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>. <span class="obligatoire"></span></span></label>
+      </div>
+      <div class="actions-etape"><span></span><button type="submit" class="btn btn-orange btn-l" id="envoyer">Envoyer ma préinscription</button></div>
+    </form>
+    <section id="resultat" class="carte succes" hidden></section>
   </main>
 
-  <footer class="pied"><div class="interieur"><span>ACSES</span><a href="confidentialite.html">Confidentialité</a><span>Une question : <span data-cfg="contact.email">inscription@acses-asso.com</span></span></div></footer>
+  <footer class="pied"><div class="interieur"><span>ACSES</span><a href="confidentialite.html">Confidentialité</a><span>Exposants : <span data-cfg="exposants.email">technique@acses-asso.com</span></span></div></footer>
 
-  <script src="assets/config.js?v=2.7.0"></script>
-  <script src="assets/jef.js?v=2.7.0"></script>
-  <script src="assets/pages/simple.js?v=2.7.0" defer></script>
+  <script src="assets/config.js?v=2.8.0"></script>
+  <script src="assets/jef.js?v=2.8.0"></script>
+  <script src="assets/pages/exposant.js?v=2.8.0"></script>
 </body>
 </html>

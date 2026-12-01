@@ -9,6 +9,17 @@
   var C = window.JEF_COCKPIT;
   var D = null, session = null, vue = 'portail', fiche = null, journal = null, prefs = {};
   var PAGES_ADMIN = ['reglages', 'acces', 'editions'];
+  // Fluidité : les actions qui modifient les inscriptions renvoient la liste à jour dans la même réponse.
+  // Le rechargement qui suit immédiatement n'interroge donc plus le serveur.
+  var ACTIONS_LISTE = { admin_action: 1, admin_modifier: 1, admin_badge: 1, admin_entreprise: 1, sur_place: 1, admin_lancer: 1 }, listeFraiche = 0;
+  var postServeur = JEF.post;
+  JEF.post = function (action, contenu, opts) {
+    if (ACTIONS_LISTE[action]) contenu = Object.assign({}, contenu || {}, { avecListe: true });
+    return postServeur(action, contenu, opts).then(function (r) {
+      if (r && r.liste && r.liste.stagiaires) { D = r.liste; listeFraiche = Date.now(); derniereCharge = Date.now(); }
+      return r;
+    });
+  };
   var espaceAffiche = null;
   var reglages = null, reglagesInitial = '', reglagesModifies = false;
   var connectes = [], tableCourante = null, filtresPages = {}, etatsTables = {};
@@ -178,6 +189,8 @@
     if (s.role !== 'admin' && s.role !== 'utilisateur') { JEF.oublierSession(); JEF.rendre('#message-connexion', h`Votre session a changé, reconnectez-vous.`); setTimeout(function () { location.reload(); }, 1500); return; }
     session = s;
     prefs = lireLocal('jef_prefs', {});
+    // Le rôle peut avoir changé depuis la dernière connexion : on le relit sans redemander la connexion.
+    JEF.post('session', {}, { essais: 1 }).then(function (r) { if (r.role && r.role !== session.role) { session.role = s.role = r.role; JEF.memoriserSession(s); construireMenu(); construireCompte(); } }).catch(function () { /* la session expirée est gérée par JEF.post */ });
     JEF.post('preferences', { data: {} }).then(function (r) { prefs = r.preferences || {}; ecrireLocal('jef_prefs', prefs); if (vue === 'tableau' && D) afficher(); }).catch(function () { /* préférences locales */ });
     $('#connexion').hidden = true;
     $('#app').hidden = false;
@@ -264,6 +277,13 @@
   function etatSynchro(classe, texte) { var e = $('#etat-synchro'); e.className = 'etat-synchro ' + (classe || ''); e.textContent = texte; }
 
   function charger(silencieux) {
+    if (D && Date.now() - listeFraiche < 5000) {
+      listeFraiche = 0;
+      etatSynchro(reglagesModifies ? 'attention' : '', reglagesModifies ? 'Pensez à enregistrer' : 'À jour à ' + heureMaj(new Date()));
+      majCompteurs(); afficherBandeaux(); afficher();
+      if (fiche) ouvrirFiche(fiche.type, fiche.id, true);
+      return Promise.resolve();
+    }
     if (!silencieux) etatSynchro('en-cours', 'Actualisation');
     return JEF.post('admin_liste').then(function (d) {
       D = d;
@@ -378,7 +398,7 @@
       accompagnants: function () { vueCategorie('accompagnants'); }, visiteurs: function () { vueCategorie('visiteurs'); }, intervenants: function () { vueCategorie('intervenants'); }, invites: function () { vueCategorie('invites'); },
       questionnaires: vueQuestionnaires, programme: vueProgramme, animation: vueAnimation, invitations: vueInvitations, communication: vueCommunication,
       restauration: vueRestauration, jourj: vueJourJ, reglages: vueReglages, journal: vueJournal, aide: vueAide, nouveautes: vueNouveautes,
-      portail: vuePortail, taches: vueTaches, editions: vueEditions, q_reglages: vueQReglages, questions_salle: vueQuestionsSalle }[vue] || vuePortail;
+      portail: vuePortail, taches: vueTaches, editions: vueEditions, q_reglages: vueQReglages, questions_salle: vueQuestionsSalle, exposants_demandes: vueDemandesExposants }[vue] || vuePortail;
     f();
     brancherAide();
     $$('#vue [data-sur-place]').forEach(function (b) { b.addEventListener('click', function () { modaleSurPlace(); }); });
@@ -1278,6 +1298,120 @@
       JEF.post('module', { data: { op: 'qa_rapport', id: b.getAttribute('data-pdf-qa') } }, { delai: 300000 }).then(function (r) { retablir(); ouvrirPdfBase64(r.pdf, r.nom, fenetre); JEF.toast('Archive classée dans le Drive Qualiopi', 'ok'); })
         .catch(function (e) { retablir(); if (fenetre) fenetre.close(); JEF.toast(e.message, 'erreur'); });
     }); });
+  }
+
+  // ======================================================================
+  // Demandes des entreprises partenaires exposantes
+  // ======================================================================
+  var expo = null;
+  var TAG_ETAT = { 'Demande reçue': 't-violet', 'Retenue': 't-vert', 'Liste d\'attente': 't-orange', 'Non retenue': 't-gris' };
+  function vueDemandesExposants() {
+    if (!expo) {
+      JEF.rendre('#vue', h`${aidePage('exposants_demandes')}<div class="chargement"><span class="rotation"></span>Chargement des demandes</div>`);
+      JEF.post('module', { data: { op: 'exp_liste' } }).then(function (r) { expo = r; if (vue === 'exposants_demandes') { vueDemandesExposants(); brancherAide(); } }).catch(function (e) { JEF.toast(e.message, 'erreur'); });
+      return;
+    }
+    var X = expo, filtre = filtresPages.exposants_demandes || 'tous';
+    var n = function (etat) { return X.demandes.filter(function (d) { return d.etat === etat; }).length; };
+    var liste = X.demandes.filter(function (d) { return filtre === 'tous' || d.etat === filtre || (filtre === 'appeler' && !d.appele && d.etat === 'Demande reçue'); })
+      .sort(function (a, b) { return (a.etat === 'Demande reçue' ? 0 : 1) - (b.etat === 'Demande reçue' ? 0 : 1) || a.nom.localeCompare(b.nom); });
+    var retenues = X.demandes.filter(function (d) { return d.etat === 'Retenue'; });
+    JEF.rendre('#vue', h`${aidePage('exposants_demandes')}
+      <div class="chiffres">
+        <div class="chiffre ${n('Demande reçue') ? 'chiffre-alerte' : ''}"><div class="lib">Demandes à traiter</div><div class="val">${n('Demande reçue')}</div></div>
+        <div class="chiffre"><div class="lib">Retenues</div><div class="val">${retenues.length}${X.stands ? h`<small style="font-size:14px;color:var(--texte-2)"> / ${X.stands} stands</small>` : ''}</div></div>
+        <div class="chiffre"><div class="lib">Personnes sur les stands</div><div class="val">${retenues.reduce(function (t, d) { return t + d.chiffres.representants; }, 0)}</div><div class="det">dont ${retenues.reduce(function (t, d) { return t + d.chiffres.supp; }, 0)} supplémentaires</div></div>
+        <div class="chiffre"><div class="lib">Formulaire</div><div class="val" style="font-size:16px;">${X.ouverture.ouvert ? (X.ouverture.test ? 'Ouvert (test)' : 'Ouvert') : 'Fermé'}</div><div class="det"><button class="btn btn-s" id="expo-copier">Copier le lien</button></div></div>
+      </div>
+      ${puces('exposants_demandes', [['tous', 'Toutes', X.demandes.length], ['Demande reçue', 'Reçues', n('Demande reçue')], ['appeler', 'À appeler', X.demandes.filter(function (d) { return !d.appele && d.etat === 'Demande reçue'; }).length],
+        ['Retenue', 'Retenues', retenues.length], ['Liste d\'attente', 'Liste d\'attente', n('Liste d\'attente')], ['Non retenue', 'Non retenues', n('Non retenue')]], 'tous')}
+      <div class="expo-cartes">${liste.length ? liste.map(carteExposant) : h`<p class="indice">Aucune demande ici.</p>`}</div>`);
+    brancherPuces('exposants_demandes', vueDemandesExposants);
+    $('#expo-copier').addEventListener('click', function () { JEF.copier(X.lienFormulaire); });
+    $$('[data-expo]').forEach(function (b) { b.addEventListener('click', function () { actionExposant(b.getAttribute('data-expo'), b.getAttribute('data-id'), b); }); });
+    $$('[data-expo-champ]').forEach(function (el) { el.addEventListener('change', function () {
+      var d = { op: 'exp_fiche', id: el.getAttribute('data-id') }; d[el.getAttribute('data-expo-champ')] = el.value;
+      envoyerExpo(d, null, 'Fiche enregistrée');
+    }); });
+  }
+  function carteExposant(d) {
+    var c = d.chiffres, ret = d.etat === 'Retenue';
+    return h`<article class="expo-carte" style="--t:${ret ? '#0E9F6E' : d.etat === 'Non retenue' ? '#94A3B8' : d.etat === 'Liste d\'attente' ? '#EB7E0C' : '#7C3AED'};">
+      <header><div><h3>${d.nom}</h3><small>${d.id} - ${d.enLigne ? 'demande du ' + d.date : 'créée par le bureau'}</small></div>${tag(TAG_ETAT[d.etat] || 't-gris', d.etat)}</header>
+      <div class="expo-contact">👤 <b>${d.contact}</b>${d.fonction ? ', ' + d.fonction : ''} ${d.telephone ? h` - <a href="${'tel:' + d.telephone.replace(/\s/g, '')}">${d.telephone}</a>` : ''} ${d.email ? h` - <a href="${'mailto:' + d.email}">${d.email}</a>` : ''}</div>
+      ${d.enLigne ? h`<div class="expo-infos">${d.prevus} personne(s) prévue(s) - ${d.facturation === 'Séparée' ? 'deux factures' : 'une facture'}${d.besoins ? ' - besoins : ' + d.besoins : ''}${d.message ? h`<br><i>« ${d.message} »</i>` : ''}</div>` : ''}
+      <div class="expo-suivi">
+        <button class="expo-coche ${d.partenaire ? 'on' : ''}" data-expo="partenaire" data-id="${d.id}">${d.partenaire ? '✓ Partenaire vérifié' : '○ Partenariat à vérifier'}</button>
+        <button class="expo-coche ${d.appele ? 'on' : ''}" data-expo="appel" data-id="${d.id}" title="${d.noteAppel}">${d.appele ? '✓ Appelée le ' + d.appele + ' par ' + d.appelePar.split('@')[0] : '○ À appeler'}</button>
+      </div>
+      <div class="segments expo-decision" role="group" aria-label="Décision">${X_ETATS().map(function (e) { return h`<button class="segment ${d.etat === e ? 'actif' : ''}" data-expo="decision:${e}" data-id="${d.id}">${e}</button>`; })}</div>
+      ${d.decisionPar ? h`<div class="indice">Décision : ${d.etat.toLowerCase()} par ${d.decisionPar.split('@')[0]} le ${d.decisionLe}${d.motif ? ' - ' + d.motif : ''}</div>` : ''}
+      ${ret ? h`<div class="expo-retenue">
+        <div class="grille g4">
+          <div class="champ"><label>Stand</label><input value="${d.stand}" data-expo-champ="stand" data-id="${d.id}" placeholder="N°"></div>
+          <div class="champ"><label>Factures</label><select data-expo-champ="facturation" data-id="${d.id}">${['Unique', 'Séparée'].map(function (m) { return h`<option value="${m}" ${brut(d.facturation === m ? 'selected' : '')}>${m === 'Unique' ? 'Une facture' : 'Deux factures'}</option>`; })}</select></div>
+          <div class="champ"><label>Personnes incluses</label><input type="number" min="0" max="20" value="${d.quotaPropre || d.quota}" data-expo-champ="quota" data-id="${d.id}"></div>
+          <div class="champ"><label>Prix du stand (€ TTC)</label><input type="number" min="0" step="0.01" value="${c.montantStand}" data-expo-champ="montantStand" data-id="${d.id}"></div>
+        </div>
+        <div class="expo-chiffres"><span>👥 ${c.representants} représentant(s), ${c.supp} supplémentaire(s) : ${JEF.euros(c.montantSupp)}</span><span>🍽️ ${c.repas.JM} / ${c.repas.GALA} / ${c.repas.VM} couverts</span>
+          <span>📄 ${d.proforma ? 'Pro forma ' + d.proforma : 'Pas de pro forma'}</span><span>🧾 ${d.factureStand ? 'Facture ' + d.factureStand : 'Non encaissée'}${d.facturation === 'Séparée' && d.factureSupp ? ', ' + d.factureSupp : ''}</span></div>
+        <div class="expo-boutons">
+          <button class="btn btn-s btn-primaire" data-expo="proforma" data-id="${d.id}">Pro forma</button>
+          ${d.facturation === 'Séparée' ? h`<button class="btn btn-s" data-expo="payer:stand" data-id="${d.id}" ${brut(d.factureStand ? 'disabled' : '')}>Encaisser le stand</button><button class="btn btn-s" data-expo="payer:supp" data-id="${d.id}" ${brut(d.factureSupp || !c.supp ? 'disabled' : '')}>Encaisser les suppléments</button>`
+            : h`<button class="btn btn-s" data-expo="payer:tout" data-id="${d.id}" ${brut(d.factureStand ? 'disabled' : '')}>Encaisser</button>`}
+          <button class="btn btn-s" data-expo="lien" data-id="${d.id}">Espace exposant${d.lienEnvoye ? ' (envoyé)' : ''}</button>
+          <button class="btn btn-s" data-expo="fiche" data-id="${d.id}">Représentants</button>
+          <button class="btn btn-s" data-expo="mail" data-id="${d.id}">Écrire</button>
+        </div></div>` : h`<div class="expo-boutons"><button class="btn btn-s" data-expo="mail" data-id="${d.id}">Écrire</button></div>`}
+      ${d.historique ? h`<details class="expo-histo"><summary>Historique</summary><pre>${d.historique}</pre></details>` : ''}
+    </article>`;
+  }
+  function X_ETATS() { return expo.etats; }
+  function envoyerExpo(data, bouton, ok) {
+    var retablir = JEF.attente(bouton, 'Enregistrement');
+    return JEF.post('module', { data: data }, { delai: 300000 }).then(function (r) {
+      retablir(); expo = r.liste || r; if (ok) JEF.toast(ok, 'ok'); vueDemandesExposants(); brancherAide(); return r;
+    }).catch(function (e) { retablir(); JEF.toast(e.message, 'erreur'); });
+  }
+  function actionExposant(a, id, b) {
+    var d = expo.demandes.filter(function (x) { return x.id === id; })[0];
+    if (a === 'partenaire') return envoyerExpo({ op: 'exp_partenaire', id: id, verifie: !d.partenaire }, b, d.partenaire ? 'Partenariat à vérifier' : 'Partenariat vérifié');
+    if (a === 'appel') {
+      if (d.appele) return envoyerExpo({ op: 'exp_appel', id: id }, b, 'Appel décoché');
+      return ouvrirModale('Appel - ' + d.nom, h`<div class="champ"><label for="x-note">Note de l'appel (facultative)</label><textarea id="x-note" name="note" rows="3" placeholder="Ex. intéressé, rappeler en mars"></textarea></div>`,
+        [{ texte: 'Annuler' }, { texte: 'Enregistrer l\'appel', classe: 'btn-primaire', action: function (z, bt) { envoyerExpo({ op: 'exp_appel', id: id, force: true, note: $('#x-note').value }, bt, 'Appel enregistré').then(function (r) { if (r) fermerModale(); }); } }]);
+    }
+    if (a.indexOf('decision:') === 0) {
+      var etat = a.slice(9);
+      if (etat === d.etat) return;
+      return ouvrirModale(etat + ' - ' + d.nom, h`<p style="margin:0 0 8px;">Aucun mail ne part automatiquement. La décision est enregistrée avec votre nom.</p>
+        <div class="champ"><label for="x-motif">Motif ou commentaire interne (facultatif)</label><input id="x-motif" name="motif" type="text" maxlength="300"></div>`,
+        [{ texte: 'Annuler' }, { texte: 'Confirmer : ' + etat.toLowerCase(), classe: etat === 'Non retenue' ? 'btn-danger' : 'btn-primaire', action: function (z, bt) { envoyerExpo({ op: 'exp_decision', id: id, etat: etat, motif: $('#x-motif').value }, bt, 'Décision enregistrée').then(function (r) { if (r) fermerModale(); }); } }]);
+    }
+    if (a === 'proforma' || a.indexOf('payer:') === 0) {
+      var pay = a.indexOf('payer:') === 0, part = pay ? a.slice(6) : '';
+      return ouvrirModale((pay ? 'Encaisser' : 'Pro forma') + ' - ' + d.nom, h`<p style="margin:0;">${pay ? 'Crée la facture acquittée, numérotée dans la suite des factures. À faire seulement quand le règlement est reçu.' : (d.facturation === 'Séparée' ? 'Deux pro forma : le stand, puis les personnes supplémentaires.' : 'Un pro forma avec le stand et les personnes supplémentaires.') + ' Les pro forma ont leur propre série de numéros.'}</p>
+        <label class="case" style="margin-top:10px;"><input type="checkbox" id="x-envoyer" ${brut(pay ? '' : 'checked')}> Envoyer par email à ${d.email} (copie à l'adresse des exposants)</label>`,
+        [{ texte: 'Annuler' }, { texte: pay ? 'Créer la facture acquittée' : 'Préparer le pro forma', classe: 'btn-primaire', action: function (z, bt) {
+          var fen = preparerFenetre('Préparation du document');
+          envoyerExpo({ op: pay ? 'exp_payer' : 'exp_proforma', id: id, part: part, envoyer: $('#x-envoyer').checked }, bt, pay ? 'Facture créée' : 'Pro forma prêt').then(function (r) {
+            if (!r) { if (fen) fen.close(); return; }
+            fermerModale();
+            (r.documents || []).forEach(function (doc, i) { ouvrirPdfBase64(doc.pdf, doc.nom, i === 0 ? fen : null); });
+          });
+        } }]);
+    }
+    if (a === 'lien') {
+      return ouvrirModale('Espace exposant - ' + d.nom, h`<p style="margin:0 0 8px;">L'entreprise y nomme ses représentants, coche leurs repas et envoie les badges.</p>`,
+        [{ texte: 'Copier le lien', action: function (z, bt) { var ret = JEF.attente(bt, ''); JEF.post('module', { data: { op: 'exp_lien', id: id } }).then(function (r) { ret(); JEF.copier(r.lien); }).catch(function (e) { ret(); JEF.toast(e.message, 'erreur'); }); } },
+          { texte: 'Envoyer à ' + d.email, classe: 'btn-primaire', action: function (z, bt) { var ret = JEF.attente(bt, 'Envoi'); JEF.post('module', { data: { op: 'exp_lien', id: id, envoyer: true } }).then(function () { ret(); fermerModale(); expo = null; vueDemandesExposants(); JEF.toast('Lien envoyé', 'ok'); }).catch(function (e) { ret(); JEF.toast(e.message, 'erreur'); }); } }]);
+    }
+    if (a === 'fiche') { var ent = trouver('ENT', id); if (ent) { aller('entreprises'); setTimeout(function () { ouvrirFiche('ENT', id); }, 50); } return; }
+    if (a === 'mail') {
+      return ouvrirModale('Écrire à ' + d.nom, h`<div class="champ"><label for="x-objet">Objet</label><input id="x-objet" name="objet" type="text" maxlength="150"></div>
+        <div class="champ"><label for="x-texte">Message</label><textarea id="x-texte" name="texte" rows="8" placeholder="Bonjour,"></textarea><span class="aide">Envoyé à ${d.email}, copie à l'adresse des exposants. Les réponses y arrivent.</span></div>`,
+        [{ texte: 'Annuler' }, { texte: 'Envoyer', classe: 'btn-primaire', action: function (z, bt) { envoyerExpo({ op: 'exp_mail', id: id, objet: $('#x-objet').value, texte: $('#x-texte').value }, bt, 'Message envoyé').then(function (r) { if (r) fermerModale(); }); } }]);
+    }
   }
 
   // ======================================================================

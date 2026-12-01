@@ -3,13 +3,13 @@
    Modifiable sans toucher à la logique (admin.js).
    ========================================================================== */
 window.JEF_COCKPIT = {
-  version: '2.7.0',
+  version: '2.8.0',
 
   // Cinq espaces séparés, même connexion et même serveur. Chaque espace ne montre que ses pages.
   // Cinq espaces (les tuiles du bandeau). Chaque espace a ses onglets (ses pages).
   menu: [
     { id: 'inscriptions', titre: 'Inscriptions', court: 'Inscriptions', ico: '👥', couleur: '#EB7E0C', texte: 'Participants, entreprises, paiements, badges',
-      pages: [['tableau', 'Tableau de bord'], ['participants', 'Tous'], ['stagiaires', 'Stagiaires'], ['accompagnants', 'Accompagnants'], ['entreprises', 'Exposants'],
+      pages: [['tableau', 'Tableau de bord'], ['participants', 'Tous'], ['stagiaires', 'Stagiaires'], ['accompagnants', 'Accompagnants'], ['exposants_demandes', 'Demandes exposants'], ['entreprises', 'Exposants'],
         ['visiteurs', 'Visiteurs'], ['invites', 'Invités'], ['invitations', 'Invitations'], ['communication', 'Emails'], ['restauration', 'Repas']] },
     { id: 'programme', titre: 'Programme', court: 'Programme', ico: '🗓️', couleur: '#0E9F6E', texte: 'Planning des deux jours, intervenants, rétroplanning',
       pages: [['programme', 'Planning'], ['intervenants', 'Intervenants'], ['taches', 'Rétroplanning']] },
@@ -42,6 +42,14 @@ window.JEF_COCKPIT = {
       texte: 'Une tuile, c\'est un espace. Un onglet, c\'est une page de cet espace. Les cinq tuiles restent en haut de toutes les pages.',
       points: ['Le chiffre orange d\'une tuile signale ce qui attend une action dans cet espace.',
         'La régie et le scanner s\'ouvrent dans leur propre fenêtre et s\'installent comme des applications.']
+    },
+    exposants_demandes: {
+      texte: 'Les préinscriptions des entreprises partenaires, de la demande à la facture. Aucune décision automatique : chaque geste est enregistré avec son auteur.',
+      points: ['Vérifiez le partenariat, appelez l\'entreprise et cochez « Appelée » : le nom et l\'heure sont gardés.',
+        'Retenue, liste d\'attente ou non retenue : aucun mail ne part seul. « Écrire » envoie un message si besoin.',
+        'Une fois retenue : numéro de stand, pro forma (série à part des factures), lien de l\'espace exposant, puis « Encaisser » qui crée la facture acquittée dans la suite des factures.',
+        'Une facture ou deux (stand d\'un côté, personnes supplémentaires de l\'autre), selon la demande de l\'entreprise.',
+        'Tarifs, dates, mentions et adresse : Administration, Réglages, rubrique Entreprises partenaires exposantes.']
     },
     q_reglages: {
       texte: 'Quand chaque questionnaire s\'ouvre, et ses questions. Les résultats sont dans l\'onglet « Résultats des questionnaires ».',
@@ -220,11 +228,10 @@ window.JEF_COCKPIT = {
       ['p', 'Chaque page commence par une aide repliable avec la légende des couleurs. Elle reste ouverte ou fermée comme vous l\'avez laissée.'],
       ['p', 'Partout, un nom est cliquable et ouvre sa fiche. La recherche rapide trouve une personne, une entreprise ou un numéro de dossier.']
     ] },
-    { titre: 'Les trois façons de s\'inscrire', blocs: [
+    { titre: 'Les deux façons de s\'inscrire', blocs: [
       ['p', 'Le formulaire commence par « Qui remplit ce formulaire ? ». La suite dépend de la réponse.'],
       ['ul', ['Le stagiaire, avec un service formation. Le stagiaire réserve sa place. Son service formation reçoit un lien personnel, complète la partie administrative et dépose la convention signée.',
-        'Le service formation ou un secrétariat. Il remplit tout en une fois, reçoit la convention et la dépose signée, tout de suite ou plus tard. Le stagiaire reçoit un lien pour remplir lui-même son positionnement.',
-        'Le stagiaire qui paie lui-même. Il reçoit un contrat de formation à signer et déposer. Il a 14 jours pour se rétracter et paie après la formation. Sa facture part automatiquement avec l\'attestation.']]
+        'Le stagiaire qui paie lui-même. Il reçoit un contrat de formation à signer et déposer. Il paie après la formation. Sa facture part automatiquement avec l\'attestation.']]
     ] },
     { titre: 'Un dossier stagiaire de bout en bout', blocs: [
       ['ol', ['Inscription sur le site. Statut « Pré-inscrit » ou « Dossier complété », étiquette violette.',
@@ -311,7 +318,7 @@ window.JEF_COCKPIT = {
   ],
 
   nouveautes: [
-    { version: '2.7.0', date: '27 novembre 2026', points: [
+    { version: '2.8.0', date: '27 novembre 2026', points: [
       'Questionnaires sur le modèle JEF 2026 : test d\'entrée et de fin, évaluation des acquis par jour construite avec les objectifs du Programme, courte satisfaction en fin de dernier jour, enquête des entreprises partenaires pour les seuls exposants.',
       'Questionnaires modernes sur téléphone : une question par écran, échelles du moins bon (à gauche) au meilleur (à droite), récapitulatif avant l\'envoi, réponses gardées sur le téléphone si le réseau sature.',
       'Animation en direct : nuage de mots, sondage, note, questions de la salle et lancement des questionnaires, avec un écran de projection. Slido reste possible en secours.',

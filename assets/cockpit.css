@@ -687,3 +687,19 @@ button.chiffre.cliquable { position: relative; } button.chiffre.cliquable::after
 .biblio-ligne:hover { background: #F3F5F8; } .biblio-ligne small { display: block; color: var(--texte-2); }
 .biblio-ligne.present { opacity: .55; cursor: default; } .biblio-ico { font-size: 18px; }
 body[data-espace=portail] #espaces { display: none; }
+/* v2.8 : demandes exposants */
+.expo-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 14px; }
+.expo-carte { background: #fff; border: 1px solid var(--trait); border-left: 5px solid var(--t); border-radius: 14px; padding: 14px; display: grid; gap: 9px; align-content: start; }
+.expo-carte header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.expo-carte h3 { margin: 0; font-size: 16px; } .expo-carte header small { color: var(--texte-2); }
+.expo-contact, .expo-infos { font-size: 12.5px; color: var(--texte); } .expo-infos { color: var(--texte-2); }
+.expo-suivi { display: flex; gap: 6px; flex-wrap: wrap; }
+.expo-coche { font: inherit; font-size: 12.5px; font-weight: 700; border: 1px dashed var(--trait-2); background: #F8FAFC; color: var(--texte-2); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.expo-coche.on { border-style: solid; border-color: #86EFAC; background: #F0FDF4; color: var(--vert); }
+.expo-decision { flex-wrap: wrap; }
+.expo-retenue { border-top: 1px dashed var(--trait); padding-top: 10px; display: grid; gap: 8px; }
+.expo-retenue .grille.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.expo-chiffres { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--texte-2); }
+.expo-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+.expo-histo summary { cursor: pointer; font-size: 12px; color: var(--texte-2); } .expo-histo pre { white-space: pre-wrap; font: 11.5px/1.5 Consolas, monospace; color: var(--texte-2); margin: 6px 0 0; max-height: 160px; overflow: auto; }
+@media (max-width: 760px) { .expo-cartes { grid-template-columns: 1fr; } .expo-retenue .grille.g4 { grid-template-columns: 1fr 1fr; } }

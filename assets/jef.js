@@ -239,14 +239,16 @@
   };
 
   // ----- Session Google (cockpit et scanner) --------------------------------
+  // Session mémorisée sur le poste (localStorage) : partagée par le cockpit, le scanner et la régie,
+  // gardée d'un onglet à l'autre et après fermeture du navigateur, jusqu'à son expiration.
   JEF.session = function () {
-    try {
-      var s = JSON.parse(sessionStorage.getItem('jef_session') || 'null');
-      if (s && s.expire > Date.now()) return s;
-    } catch (e) { /* rien */ }
-    return null;
+    var lire = function (st) { try { var s = JSON.parse(st.getItem('jef_session') || 'null'); return s && s.expire > Date.now() ? s : null; } catch (e) { return null; } };
+    var s = lire(window.localStorage) || lire(window.sessionStorage);
+    if (s && s.token && !/^v2\./.test(s.token)) return null; // ancien format (v2.7 et avant)
+    return s;
   };
-  JEF.oublierSession = function () { try { sessionStorage.removeItem('jef_session'); } catch (e) { /* rien */ } };
+  JEF.memoriserSession = function (s) { try { localStorage.setItem('jef_session', JSON.stringify(s)); } catch (e) { try { sessionStorage.setItem('jef_session', JSON.stringify(s)); } catch (e2) { /* rien */ } } };
+  JEF.oublierSession = function () { try { localStorage.removeItem('jef_session'); sessionStorage.removeItem('jef_session'); } catch (e) { /* rien */ } };
 
   /**
    * Affiche le bouton « Se connecter avec Google » dans #bouton-google.
@@ -258,11 +260,11 @@
     function initialiser() {
       if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(initialiser, 150); return; }
       google.accounts.id.initialize({
-        client_id: clientId, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, hd: 'acses-asso.com',
+        client_id: clientId, ux_mode: 'popup', auto_select: true, cancel_on_tap_outside: true, hd: 'acses-asso.com',
         callback: function (rep) {
           message('Vérification du compte...');
           JEF.post('connexion', { credential: rep.credential }, { delai: 30000 }).then(function (s) {
-            try { sessionStorage.setItem('jef_session', JSON.stringify(s)); } catch (e) { /* rien */ }
+            JEF.memoriserSession(s);
             message('');
             quandConnecte(s);
           }).catch(function (e) { message(e.message); });

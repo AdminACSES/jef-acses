@@ -45,7 +45,7 @@
     $('#s2-texte').textContent = '1. Contrat signé';
     $('#s3 span').textContent = '2. Validation par l\'ACSES';
     $('#depot-titre').textContent = 'Déposer le contrat de formation signé';
-    $('#depot-texte').textContent = 'Le contrat vous a été envoyé par email. Datez-le, signez-le, puis déposez-le ici en PDF ou en photo. Vous recevez un accusé de réception. Vous disposez de 14 jours pour vous rétracter, et vous ne payez qu\'après la formation.';
+    $('#depot-texte').textContent = 'Le contrat vous a été envoyé par email. Datez-le, signez-le, puis déposez-le ici en PDF ou en photo. Vous recevez un accusé de réception. Vous ne payez qu\'après la formation.';
     $('#modifier-admin').hidden = true;
   }
 
