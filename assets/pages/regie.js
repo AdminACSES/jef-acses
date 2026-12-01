@@ -53,6 +53,8 @@
       if (!jour || jours.indexOf(jour) === -1) jour = jours.indexOf(iso) !== -1 ? iso : (jours[0] || '');
       JEF.rendre('#rg-jour', jours.map(function (j) { return h`<option value="${j}" ${brut(j === jour ? 'selected' : '')}>${libelleJour(j)}${j === iso ? ' (aujourd\'hui)' : ''}</option>`; }));
       appliquerQa(r.qa);
+      var ifr = $('#rg-apercu-iframe');
+      if (ifr && cleEcranLocal && !ifr.getAttribute('src')) ifr.setAttribute('src', 'ecran.html?k=' + cleEcranLocal + '&apercu=1');
       rendreConducteur(); rendreAnimations(); rendreModes(r.modeEcran);
     }).catch(function (e) { etat(false); JEF.toast(e.message, 'erreur'); });
   }
@@ -204,6 +206,12 @@
     else if (r.mode === 'accueil' || !i) txt = '🏠 Accueil de l\'édition';
     else txt = (TYPES[i.type] || [''])[0] + ' ' + (i.question || i.titreQuestionnaire || '') + ' - ' + i.n + ' rép.';
     $('#rg-mini').textContent = txt;
+    var et = $('#rg-ecran-etat');
+    if (et) {
+      var v = r.ecranVu;
+      et.className = 'rg-ecran-etat ' + (v !== null && v !== undefined && v < 15000 ? 'ok' : v !== null && v !== undefined && v < 120000 ? 'lent' : 'ko');
+      et.textContent = v === null || v === undefined ? 'Écran de la salle : pas encore ouvert' : v < 15000 ? 'Écran de la salle connecté' : 'Écran de la salle : pas de nouvelles depuis ' + (v < 3600000 ? Math.round(v / 60000) + ' min' : 'plus d\'une heure');
+    }
     var actif = (R && R.impulsions || []).filter(function (a) { return a.id === R.active; })[0];
     if (actif) rendreLive(actif);
   }
@@ -273,6 +281,12 @@
     if (!fenetreEcran) JEF.toast('Fenêtre bloquée : autorisez les fenêtres pour ce site, ou copiez le lien de l\'écran.', 'erreur');
     else { JEF.toast('Glissez la fenêtre sur le vidéoprojecteur, puis F11.', 'ok'); setTimeout(diffuser, 1500); }
   });
+  // La miniature affiche l'écran en 1280 x 720, réduit à la largeur de la tuile.
+  function ajusterApercu() { var c = $('#rg-apercu-cadre'), f = $('#rg-apercu-iframe'); if (c && f && c.clientWidth) f.style.transform = 'scale(' + (c.clientWidth / 1280) + ')'; }
+  if (window.ResizeObserver) new ResizeObserver(ajusterApercu).observe($('#rg-apercu-cadre')); else window.addEventListener('resize', ajusterApercu);
+  setTimeout(ajusterApercu, 50);
+  $('#rg-apercu-taille').addEventListener('click', function () { document.body.classList.toggle('apercu-grand'); ecrireLocal('jef_regie_apercu_grand', document.body.classList.contains('apercu-grand')); });
+  if (lireLocal('jef_regie_apercu_grand', false)) document.body.classList.add('apercu-grand');
   $('#rg-copier').addEventListener('click', function () {
     if (!R) return;
     (navigator.clipboard ? navigator.clipboard.writeText(R.ecran) : Promise.reject()).then(function () { JEF.toast('Lien de l\'écran copié', 'ok'); }).catch(function () { window.prompt('Lien de l\'écran de projection', R.ecran); });

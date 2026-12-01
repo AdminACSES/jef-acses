@@ -67,3 +67,5 @@ html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, Arial,
 .ec-qa.avec-une .ec-q { font-size: 1.5vw; opacity: .9; }
 .mode-noir .ecran { background: #000; } .mode-noir .ec-tete { visibility: hidden; }
 .ec-quest h2 { font-size: 3.6vw; color: #fff; } .ec-badge { font-size: 8vw; animation: ec-saut 2s infinite ease-in-out; }
+/* Miniature dans la régie : pas de bouton plein écran */
+html.apercu .ec-plein { display: none; }

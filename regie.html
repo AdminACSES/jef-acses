@@ -9,13 +9,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Régie JEF">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src 'self' https://accounts.google.com/gsi/; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Régie du jour J - JEF ACSES</title>
   <link rel="icon" href="icones/regie-192.png">
   <link rel="apple-touch-icon" href="icones/regie-180-maskable.png">
   <link rel="manifest" href="regie.webmanifest">
-  <link rel="stylesheet" href="assets/jef.css?v=2.8.1">
-  <link rel="stylesheet" href="assets/regie.css?v=2.8.1">
+  <link rel="stylesheet" href="assets/jef.css?v=2.8.2">
+  <link rel="stylesheet" href="assets/regie.css?v=2.8.2">
 </head>
 <body class="regie">
   <div id="connexion" class="connexion">
@@ -82,6 +82,12 @@
       </section>
 
       <section class="rg-col" data-col="anims">
+        <div class="rg-carte rg-apercu-carte">
+          <div class="rg-carte-tete"><b>Écran de projection</b><span class="rg-ecran-etat" id="rg-ecran-etat">Écran de la salle : pas encore vu</span>
+            <button class="rg-btn rg-mini" id="rg-apercu-taille" title="Agrandir ou réduire l'aperçu">⤢</button></div>
+          <div class="rg-apercu-cadre" id="rg-apercu-cadre"><iframe id="rg-apercu-iframe" title="Aperçu de l'écran de projection" tabindex="-1" loading="lazy"></iframe></div>
+          <p class="rg-apercu-note">Ce que voit la salle, en direct. L'écran peut être sur un autre ordinateur : ouvrez-y le lien de l'écran (bouton 🔗).</p>
+        </div>
         <div class="rg-carte">
           <div class="rg-carte-tete"><b>Animations</b><span id="rg-direct" class="rg-direct">Rien en direct</span></div>
           <div id="rg-live"></div>
@@ -105,9 +111,9 @@
     </main>
   </div>
 
-  <script src="assets/config.js?v=2.8.1"></script>
-  <script src="assets/jef.js?v=2.8.1"></script>
+  <script src="assets/config.js?v=2.8.2"></script>
+  <script src="assets/jef.js?v=2.8.2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="assets/pages/regie.js?v=2.8.1"></script>
+  <script src="assets/pages/regie.js?v=2.8.2"></script>
 </body>
 </html>

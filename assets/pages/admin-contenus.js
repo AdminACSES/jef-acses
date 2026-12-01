@@ -3,7 +3,7 @@
    Modifiable sans toucher à la logique (admin.js).
    ========================================================================== */
 window.JEF_COCKPIT = {
-  version: '2.8.1',
+  version: '2.8.2',
 
   // Cinq espaces séparés, même connexion et même serveur. Chaque espace ne montre que ses pages.
   // Cinq espaces (les tuiles du bandeau). Chaque espace a ses onglets (ses pages).
@@ -323,6 +323,9 @@ window.JEF_COCKPIT = {
   ],
 
   nouveautes: [
+    { version: '2.8.2', date: '1er décembre 2026', points: [
+      'Régie : miniature en direct de l\'écran de projection, dans une tuile agrandissable, et voyant qui indique si l\'écran de la salle est bien connecté, même s\'il tourne sur un autre ordinateur.'
+    ] },
     { version: '2.8.1', date: '1er décembre 2026', points: [
       'Page exposant plus claire : les 4 étapes de la préinscription à la confirmation, ce que comprennent le stand et la personne supplémentaire (badge et repas détaillés), et une estimation du coût qui se met à jour.',
       'Choix de facturation expliqué : une facture, ou deux factures séparées entre le stand et les personnes supplémentaires.',

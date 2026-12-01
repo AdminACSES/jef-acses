@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var h = JEF.h, $ = JEF.$;
-  var k = JEF.parametre('k'), derniere = '', echecs = 0, dernierLocal = 0;
+  var k = JEF.parametre('k'), apercu = JEF.parametre('apercu') === '1', derniere = '', echecs = 0, dernierLocal = 0;
+  if (apercu) document.documentElement.classList.add('apercu');
   var COULEURS = ['#EB7E0C', '#2575B3', '#0E9F6E', '#7C3AED', '#DB2777', '#0E7490', '#B45309', '#15528F'];
   var canal = null;
   try { canal = new BroadcastChannel('jef-ecran'); } catch (e) { canal = null; }
@@ -84,13 +85,13 @@
   function tic() {
     // Si la régie locale vient d'envoyer, inutile d'interroger le serveur.
     if (Date.now() - dernierLocal < 4000) { setTimeout(tic, 2000); return; }
-    JEF.post('ecran_lire', { data: { k: k } }, { essais: 0, delai: 12000 }).then(function (r) {
+    JEF.post('ecran_lire', { data: { k: k, apercu: apercu } }, { essais: 0, delai: 12000 }).then(function (r) {
       echecs = 0; $('#ec-etat').textContent = ''; rendre(r);
     }).catch(function (e) {
       echecs++;
       if (e.code === 'lien') { JEF.rendre('#ec-corps', h`<div class="ec-vide">${e.message}</div>`); return; }
       if (echecs > 3) $('#ec-etat').textContent = '•';
-    }).finally(function () { setTimeout(tic, echecs ? Math.min(10000, 2000 + echecs * 1000) : 2000); });
+    }).finally(function () { setTimeout(tic, apercu ? 6000 : (echecs ? Math.min(10000, 2000 + echecs * 1000) : 2000)); });
   }
 
   $('#ec-plein').addEventListener('click', function () { try { document.documentElement.requestFullscreen(); } catch (e) { /* refus */ } });
